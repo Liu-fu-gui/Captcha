@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户接入示例</title>
+    <style>
+        body { font-family: -apple-system, sans-serif; max-width: 500px; margin: 50px auto; padding: 20px; }
+        h2 { color: #333; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: #666; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 16px; box-sizing: border-box; }
+        .btn { padding: 12px 24px; background: #4caf50; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        .btn:hover { background: #45a049; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 4px; display: none; }
+        .result.show { display: block; }
+        .result.success { background: #e8f5e9; color: #2e7d32; }
+        .result.error { background: #ffebee; color: #c62828; }
+        pre { background: #f5f5f5; padding: 15px; border-radius: 4px; overflow-x: auto; font-size: 13px; }
+        h3 { margin-top: 30px; color: #666; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h2>客户接入示例</h2>
+
+    <div class="form-group">
+        <label>手机号</label>
+        <input type="tel" id="phone" placeholder="请输入手机号" maxlength="11">
+    </div>
+
+    <button class="btn" onclick="handleGetCode()">获取验证码</button>
+
+    <div class="result" id="result"></div>
+
+    <h3>接入代码：</h3>
+    <pre>&lt;script src="http://验证服务地址/static/captcha-sdk.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+// 可选：配置API地址（跨域时需要）
+// window.CAPTCHA_API_BASE = 'http://验证服务地址';
+
+function handleGetCode() {
+    Captcha.show({
+        onSuccess: (ticket) => {
+            // 验证成功，拿到ticket
+            // 调用你的业务接口，把ticket传给后端
+            fetch('/api/send-sms', {
+                method: 'POST',
+                body: JSON.stringify({
+                    phone: '13800138000',
+                    ticket: ticket
+                })
+            });
+        },
+        onClose: () => {
+            console.log('用户关闭了验证框');
+        }
+    });
+}
+&lt;/script&gt;</pre>
+
+    <!-- 引入SDK -->
+    <script src="/static/captcha-sdk.js"></script>
+    <script>
+        function handleGetCode() {
+            const phone = document.getElementById('phone').value;
+            if (!phone || phone.length !== 11) {
+                showResult('请输入正确的手机号', 'error');
+                return;
+            }
+
+            Captcha.show({
+                onSuccess: (ticket) => {
+                    // 这里模拟调用业务接口
+                    showResult(`验证成功！\n\nTicket: ${ticket}\n\n实际使用时，将此ticket传给你的后端，后端调用 /api/check-ticket 验证后再发送短信`, 'success');
+                },
+                onClose: () => {
+                    console.log('验证框已关闭');
+                }
+            });
+        }
+
+        function showResult(msg, type) {
+            const el = document.getElementById('result');
+            el.textContent = msg;
+            el.className = 'result show ' + type;
+        }
+    </script>
+</body>
+</html>
